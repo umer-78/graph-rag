@@ -63,16 +63,16 @@ def bench():
     qs = questions(g)
     rows = []
     for q in qs:
-        path, intent = r.route(q["question"])
+        _path, intent = r.route(q["question"])
         rows.append({**q, "routed_intent": intent,
                      "vector": recall(r.retrieve(q["question"], path="vector"), q["gold"]),
                      "routed": recall(r.retrieve(q["question"]), q["gold"]),
                      "both": recall(r.retrieve(q["question"], path="both"), q["gold"])})
     kinds = list(TEMPLATES)
     lines = [f"{len(infos)} packages; graph: {g.counts()}.", "",
-             f"Entity resolution: {resolved['resolved']} of {resolved['mentions']} runtime-dependency mentions resolve to a "
+             (f"Entity resolution: {resolved['resolved']} of {resolved['mentions']} runtime-dependency mentions resolve to a "
              f"package in the corpus with PEP 503 names; {raw['resolved']} with names taken as written. "
-             f"Ingesting twice leaves the graph unchanged: {idempotent}.", "",
+             f"Ingesting twice leaves the graph unchanged: {idempotent}."), "",
              "| Question kind | Questions | Router correct | Recall@10: vector | Recall@10: routed | Recall@10: both merged |",
              "|---|---|---|---|---|---|"]
     for kind in kinds + ["all"]:
