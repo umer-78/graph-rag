@@ -48,3 +48,25 @@ def test_router_direction_and_graph_answers():
     assert set(r.retrieve("Which packages depend on urllib3?")) == {package_id("requests"), package_id("httpx")}
     licences = r.answer("Under which licenses are the dependencies of requests released?")
     assert {(a, b) for a, b, _ in licences} == {("charset-normalizer", "MIT"), ("urllib3", "MIT")}
+
+
+def test_questions_that_take_any_number_of_hops():
+    g = Graph()
+    g.ingest([*INFOS, {"name": "sdk", "summary": "A client", "description": "Talks to an API.", "license": "MIT", "author": "A", "requires_dist": ["requests"]}])
+    r = Retriever(g, FakeEmbedder())
+    sdk, requests, httpx, urllib3 = (package_id(n) for n in ("sdk", "requests", "httpx", "urllib3"))
+    assert r.route("What breaks if urllib3 breaks?") == ("graph", "impact")
+    assert g.reach(urllib3) == [(httpx, 1), (requests, 1), (sdk, 2)]
+    assert r.retrieve("What breaks if urllib3 breaks?") == [httpx, requests, sdk]
+    assert r.route("Why does installing sdk bring in urllib3?") == ("graph", "chain")
+    assert r.retrieve("Why does installing sdk bring in urllib3?") == [sdk, requests, urllib3]
+    assert g.chain(urllib3, sdk) == [], "a chain only follows dependencies downwards"
+    assert g.reach(sdk) == []
+
+
+def test_a_loop_in_the_dependencies_ends_the_walk():
+    g = Graph()
+    g.ingest([{"name": a, "summary": a, "description": a, "license": "MIT", "author": "A", "requires_dist": [b]} for a, b in (("aaa", "bbb"), ("bbb", "ccc"), ("ccc", "aaa"))])
+    a, b, c = (package_id(n) for n in ("aaa", "bbb", "ccc"))
+    assert g.reach(a) == [(c, 1), (b, 2)]
+    assert g.chain(a, c) == [a, b, c]
