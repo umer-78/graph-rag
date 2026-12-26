@@ -34,7 +34,7 @@ def questions(g, per_kind=60, seed=0):
     deps = {p: sorted(set(g.out(p, "DEPENDS_ON"))) for p in pkgs}
     users = {p: sorted(set(g.into(p, "DEPENDS_ON"))) for p in pkgs}
     out = []
-    pools = {"fact": [(p,) for p in pkgs], "deps": [(p,) for p in pkgs if len(deps[p]) >= 2],
+    pools: dict[str, list[tuple]] = {"fact": [(p,) for p in pkgs], "deps": [(p,) for p in pkgs if len(deps[p]) >= 2],
              "dependents": [(p,) for p in pkgs if len(users[p]) >= 2],
              "shared": [(a, b) for a in pkgs for b in pkgs if a < b and len(set(deps[a]) & set(deps[b])) >= 1]}
     pools["dep_licenses"] = pools["dep_maintainers"] = pools["deps"]
@@ -51,39 +51,58 @@ def recall(got, gold, k=10):
     return len(set(got[:k]) & set(gold)) / min(len(gold), k)
 
 
-def bench():
-    infos = data.records()
+def measure(r, qs):
+    """Each question's intent and its recall on the three paths."""
+    rows = []
+    for q in qs:
+        got = {name: recall(r.retrieve(q["question"], path=path), q["gold"]) for name, path in (("vector", "vector"), ("routed", None), ("both", "both"))}
+        rows.append({**q, "routed_intent": r.route(q["question"])[1], **got})
+    return rows
+
+
+def table(rows):
+    lines = ["| Question kind | Questions | Router correct | Recall@10: vector | Recall@10: routed | Recall@10: both merged |",
+             "|---|---|---|---|---|---|"]
+    for kind in [*TEMPLATES, "all"]:
+        rs = [x for x in rows if kind in ("all", x["kind"])]
+        lines.append(f"| {kind} | {len(rs)} | {100 * np.mean([x['routed_intent'] == x['kind'] for x in rs]):.0f}% | "
+                     + " | ".join(f"{100 * np.mean([x[p] for x in rs]):.1f}%" for p in ("vector", "routed", "both")) + " |")
+    return lines
+
+
+def drift(new, old, points=2.0):
+    """What changed since the committed results: the graph must be identical, recall within two points."""
+    out = [f"{key}: {old[key]} became {new[key]}" for key in ("counts", "resolution", "raw_resolution") if old[key] != new[key]]
+    for path in ("vector", "routed", "both"):
+        was, now = (100 * float(np.mean([q[path] for q in s["questions"]])) for s in (old, new))
+        if abs(was - now) > points:
+            out.append(f"recall on the {path} path: {was:.1f}% became {now:.1f}%")
+    return out
+
+
+def bench(embedder=None, latest=False):
+    """(the results as text, what differs from the committed ones). The committed files change only for the published corpus."""
+    infos = data.records(latest)
     g = Graph()
     resolved = g.ingest(infos)
     before = g.counts()
     g.ingest(infos)                                          # idempotence: a second ingest adds nothing
-    idempotent = g.counts() == before
     raw = Graph().ingest(infos, normalise=False)
-    r = Retriever(g, Embedder())
-    qs = questions(g)
-    rows = []
-    for q in qs:
-        _path, intent = r.route(q["question"])
-        rows.append({**q, "routed_intent": intent,
-                     "vector": recall(r.retrieve(q["question"], path="vector"), q["gold"]),
-                     "routed": recall(r.retrieve(q["question"]), q["gold"]),
-                     "both": recall(r.retrieve(q["question"], path="both"), q["gold"])})
-    kinds = list(TEMPLATES)
+    r = Retriever(g, embedder or Embedder())
+    rows = measure(r, questions(g))
+    example = next(q for q in rows if q["kind"] == "dep_licenses")
     lines = [f"{len(infos)} packages; graph: {g.counts()}.", "",
              (f"Entity resolution: {resolved['resolved']} of {resolved['mentions']} runtime-dependency mentions resolve to a "
-             f"package in the corpus with PEP 503 names; {raw['resolved']} with names taken as written. "
-             f"Ingesting twice leaves the graph unchanged: {idempotent}."), "",
-             "| Question kind | Questions | Router correct | Recall@10: vector | Recall@10: routed | Recall@10: both merged |",
-             "|---|---|---|---|---|---|"]
-    for kind in kinds + ["all"]:
-        rs = [x for x in rows if kind in ("all", x["kind"])]
-        lines.append(f"| {kind} | {len(rs)} | {100 * np.mean([x['routed_intent'] == x['kind'] for x in rs]):.0f}% | "
-                     + " | ".join(f"{100 * np.mean([x[p] for x in rs]):.1f}%" for p in ("vector", "routed", "both")) + " |")
-    example = next(q for q in qs if q["kind"] == "dep_licenses")
-    lines += ["", f"Answer from the graph for \"{example['question']}\" (package, licence, source chunk):", ""]
-    lines += [f"- {a} — {b} (`{c}`)" for a, b, c in r.answer(example["question"])]
+              f"package in the corpus with PEP 503 names; {raw['resolved']} with names taken as written. "
+              f"Ingesting twice leaves the graph unchanged: {g.counts() == before}."), "",
+             *table(rows), "", f"Answer from the graph for \"{example['question']}\" (package, licence, source chunk):", "",
+             *(f"- {a}: {b} (`{c}`)" for a, b, c in r.answer(example["question"]))]
+    text, summary = "\n".join(lines), {"counts": g.counts(), "resolution": resolved, "raw_resolution": raw, "questions": rows}
+    if latest:
+        return text, []
+    saved = RESULTS / "summary.json"
+    changes = drift(summary, json.loads(saved.read_text())) if saved.exists() else []
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "bench.md").write_text("\n".join(lines) + "\n")
-    (RESULTS / "summary.json").write_text(json.dumps({"counts": g.counts(), "resolution": resolved, "raw_resolution": raw,
-                                                      "questions": rows}, indent=1))
-    return "\n".join(lines)
+    (RESULTS / "bench.md").write_text(text + "\n")
+    saved.write_text(json.dumps(summary, indent=1))
+    return text, changes

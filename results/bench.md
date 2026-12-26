@@ -14,7 +14,7 @@ Entity resolution: 1112 of 1231 runtime-dependency mentions resolve to a package
 
 Answer from the graph for "What licences do the packages cyclopts needs use?" (package, licence, source chunk):
 
-- attrs — MIT (`package:attrs#0`)
-- docstring-parser — MIT (`package:docstring-parser#0`)
-- rich — MIT (`package:rich#0`)
-- rich-rst — MIT (`package:rich-rst#0`)
+- attrs: MIT (`package:attrs#0`)
+- docstring-parser: MIT (`package:docstring-parser#0`)
+- rich: MIT (`package:rich#0`)
+- rich-rst: MIT (`package:rich-rst#0`)

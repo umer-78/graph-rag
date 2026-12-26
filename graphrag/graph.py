@@ -79,6 +79,7 @@ class Graph:
             CREATE TABLE IF NOT EXISTS nodes (id TEXT PRIMARY KEY, type TEXT, name TEXT);
             CREATE TABLE IF NOT EXISTS aliases (alias TEXT PRIMARY KEY, node TEXT);
             CREATE TABLE IF NOT EXISTS edges (src TEXT, rel TEXT, dst TEXT, chunk TEXT, PRIMARY KEY (src, rel, dst));
+            CREATE INDEX IF NOT EXISTS edges_by_target ON edges (dst, rel);
             CREATE TABLE IF NOT EXISTS chunks (id TEXT PRIMARY KEY, node TEXT, text TEXT);""")
 
     def node(self, nid, type_, name, *aliases):
@@ -120,6 +121,35 @@ class Graph:
 
     def into(self, dst, rel):
         return [r[0] for r in self.db.execute("SELECT src FROM edges WHERE dst = ? AND rel = ?", (dst, rel))]
+
+    def reach(self, start, rel="DEPENDS_ON"):
+        """Everything that leads to `start` through any number of hops: [(node, hops)], nearest first."""
+        seen, level, out, hops = {start}, [start], [], 0
+        while level:
+            hops += 1
+            found = sorted({n for x in level for n in self.into(x, rel)} - seen)
+            seen.update(found)
+            out += [(n, hops) for n in found]
+            level = found
+        return out
+
+    def chain(self, src, dst, rel="DEPENDS_ON"):
+        """The shortest run of edges from src to dst as a list of nodes, or [] when there is none."""
+        came, level = {src: None}, [src]
+        while level and dst not in came:
+            following = []
+            for x in level:
+                for n in sorted(self.out(x, rel)):
+                    if n not in came:
+                        came[n] = x
+                        following.append(n)
+            level = following
+        if dst not in came:
+            return []
+        path = [dst]
+        while came[path[-1]] is not None:
+            path.append(came[path[-1]])
+        return path[::-1]
 
     def name(self, nid):
         row = self.db.execute("SELECT name FROM nodes WHERE id = ?", (nid,)).fetchone()

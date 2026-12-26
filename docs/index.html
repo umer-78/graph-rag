@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" data-scene="kgraph" data-look="bricolage" data-hero="left" data-card="soft" data-motif="plain" data-backdrop="grid" data-world="observatory">
+<html lang="en" data-scene="kgraph" data-look="bricolage" data-hero="left" data-card="soft" data-motif="plain" data-world="observatory" data-live data-theme="dark" data-backdrop="none">
 <head>
   <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Graph RAG · Umer Hashmi</title>
-  <meta name="description" content="A knowledge graph next to vector search, with a router between them: ask about the dependencies of the 500 most-downloaded PyPI packages.">
-  <meta name="theme-color" content="#128470">
+  <meta name="description" content="Ask what breaks if a Python package breaks, or why one is on your machine, and watch the answer light up on a 3D map of the 500 most-downloaded packages. A knowledge graph with a router, measured against vector search on 360 questions.">
+  <meta name="theme-color" content="#02030a">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Umer Hashmi · projects">
   <meta property="og:title" content="Graph RAG · Umer Hashmi">
-  <meta property="og:description" content="A knowledge graph next to vector search, with a router between them: ask about the dependencies of the 500 most-downloaded PyPI packages.">
+  <meta property="og:description" content="Ask what breaks if urllib3 breaks and watch the answer light up on a 3D map of 500 Python packages. Knowledge graph against vector search, measured.">
   <meta property="og:url" content="https://umer-78.github.io/graph-rag/">
   <meta property="og:image" content="https://umer-78.github.io/graph-rag/og.jpg">
   <meta property="og:image:alt" content="Graph RAG: the live demo">
@@ -19,44 +19,80 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;600&display=swap" id="fx-fonts">
   <link rel="stylesheet" href="kit.css">
-  <link rel="stylesheet" href="fx.css"><link rel="stylesheet" href="fx-world.css">
+  <link rel="stylesheet" href="fx.css"><link rel="stylesheet" href="fx-world.css"><link rel="stylesheet" href="fx-live.css"><link rel="stylesheet" href="page.css">
   <style>:root { --accent: #047857; --fx-2: #6366f1; --fx-3: #f59e0b; --on-accent: #fff; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #6ee7b7; --on-accent: #0f0e0c; } }</style>
 <style id="fx-look">:root[data-look] { --font: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif; --fx-display: 'Bricolage Grotesque', system-ui, sans-serif; --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --fx-display-weight: 800; --fx-tracking: -0.04em; --fx-title-case: none; --fx-radius: 12px; --fx-hero-radius: 22px; --fx-control-radius: 10px; --accent: #128470; --accent-hover: #10705f; --accent-soft: #def9f1; --accent-glow: rgb(18 132 112 / 0.16); --on-accent: #ffffff; --fx-2: #b75fb8; --fx-3: #0daaef; --bg: #f2fcf9; --bg-elevated: #fafffd; --surface: #fbfffe; --surface-2: #eaf7f3; --surface-3: #e1efeb; --border: #d2e2de; --border-strong: #b7c9c4; --line: #d2e2de; }
 @media (prefers-color-scheme: dark) { :root[data-look]:not([data-theme="light"]) { --accent: #01b398; --accent-hover: #0dc8aa; --accent-soft: rgb(1 179 152 / 0.14); --accent-glow: rgb(1 179 152 / 0.2); --on-accent: #021611; --fx-2: #df90df; --fx-3: #6ec9ff; --bg: #05130f; --bg-elevated: #0a1916; --surface: #0c1d19; --surface-2: #152521; --surface-3: #1e2f2b; --border: #263430; --border-strong: #374642; --line: #263430; } }
 :root[data-look][data-theme="dark"] { --accent: #01b398; --accent-hover: #0dc8aa; --accent-soft: rgb(1 179 152 / 0.14); --accent-glow: rgb(1 179 152 / 0.2); --on-accent: #021611; --fx-2: #df90df; --fx-3: #6ec9ff; --bg: #05130f; --bg-elevated: #0a1916; --surface: #0c1d19; --surface-2: #152521; --surface-3: #1e2f2b; --border: #263430; --border-strong: #374642; --line: #263430; }</style>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.min.js" data-fx>
-<link rel="modulepreload" href="fx3d.js" data-fx>
+<link rel="modulepreload" href="vendor/motion.js">
 <link rel="canonical" href="https://umer-78.github.io/graph-rag/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23128470'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='system-ui,sans-serif' font-weight='700'>G</text></svg>">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Graph RAG · Umer Hashmi", "url": "https://umer-78.github.io/graph-rag/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Umer Hashmi", "url": "https://umer-78.github.io/"}, "description": "A knowledge graph next to vector search, with a router between them: ask about the dependencies of the 500 most-downloaded PyPI packages.", "image": "https://umer-78.github.io/graph-rag/og.jpg", "sameAs": "https://github.com/umer-78/graph-rag"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Graph RAG · Umer Hashmi", "url": "https://umer-78.github.io/graph-rag/", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any (runs in a web browser)", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "Umer Hashmi", "url": "https://umer-78.github.io/"}, "description": "Ask what breaks if a Python package breaks, or why one is on your machine, and watch the answer light up on a 3D map of the 500 most-downloaded packages. A knowledge graph with a router, measured against vector search on 360 questions.", "image": "https://umer-78.github.io/graph-rag/og.jpg", "sameAs": "https://github.com/umer-78/graph-rag"}</script>
 </head>
 <body>
   <div class="wrap">
     <nav class="fx-nav" aria-label="On this page"><a class="fx-home" href="https://umer-78.github.io/">← All projects</a><a class="fx-gh" href="https://github.com/umer-78/graph-rag">GitHub</a></nav>
     <header class="fx-hero">
-      <span class="fx-eyebrow">LLM engineering · Python</span>
+      <span class="fx-eyebrow">500 packages, 1,051 links</span>
       <h1>Graph RAG</h1>
-      <p class="lede">Vector search finds passages that sound like the question; it cannot follow a relationship. This retriever keeps a knowledge graph of the 500 most-downloaded PyPI packages (what each depends on, and under which licence) beside the vector index, and a small router sends each question to the right one. Ask it something below: the router and the graph walk run in your browser, exactly as in the code.</p>
-      <div class="links"><a class="btn primary" href="#ask">Ask the graph</a><a class="btn" href="https://github.com/umer-78/graph-rag">Code and method</a></div>
-      <div class="fx-tags"><div><span>python</span><span>rag</span><span>knowledge-graph</span><span>retrieval</span><span>embeddings</span><span>llm</span></div></div>
+      <p class="lede">Some questions need two or three steps to answer, and text search misses them. This follows the links instead. Ask about any popular Python package.</p>
+      <div class="fx-live" role="group" aria-label="Ask the graph">
+        <form id="form" class="askbar" autocomplete="off"><input id="q" class="text" aria-label="Your question" placeholder="What breaks if urllib3 breaks?" list="names"><button class="btn primary" type="submit">Ask</button></form>
+        <div class="fx-live-acts" id="examples"></div>
+        <div id="short" class="short" aria-live="polite"></div>
+        <p class="fx-live-note">Runs in your browser: the project's own router and graph walk, over real PyPI records. Click any star to ask about it.</p>
+      </div>
     </header>
     <main>
-      <section class="kpis" id="kpis"></section>
-      <section class="card" id="ask">
-        <h2>Ask the graph</h2>
-        <p class="sub">Name one or two packages and ask what they depend on, what depends on them, their dependencies' licences, or what two of them share. Anything else goes to vector search, which needs the embedding model and does not run here.</p>
-        <form id="form" class="controls" autocomplete="off"><input id="q" class="text" aria-label="Question" placeholder="What does fastapi depend on?"><button class="btn primary" type="submit">Ask</button></form>
-        <div class="controls small" id="examples"></div>
-        <div class="readout" id="route"></div>
-        <div id="answer" style="margin-top:12px"></div>
+      <section class="card" id="answer" data-nav="The answer">
+        <h2>How it got there</h2>
+        <ol class="trace" id="trace"></ol>
+        <div class="facts" id="facts"></div>
+        <div id="rows"></div>
       </section>
-      <section class="card">
-        <h2>Vector search against the graph, by question kind</h2>
-        <p class="sub">Recall@10 on 360 generated questions, 60 of each kind, whose answers are known from the metadata. Relationship questions are where vector search falls apart.</p>
+
+      <section class="card split" id="why" data-nav="Why is it here?" data-fx-noreset>
+        <h2>Why is this package on my machine?</h2>
+        <p class="sub">You install one thing and dozens turn up. Pick what you installed and what turned up, and the graph gives the shortest chain between them.</p>
+        <div class="tool">
+          <div class="pair"><label>I installed <select id="from"></select></label><label>and got <select id="to"></select></label></div>
+          <div class="chain" id="chain" aria-live="polite"></div>
+          <h3>Everything it brings in, by number of steps</h3>
+          <div id="levels"></div>
+        </div>
+      </section>
+
+      <section class="card" id="impact" data-nav="What breaks?">
+        <h2>If one package broke tomorrow</h2>
+        <p class="sub">Direct users are the part you can see. The graph also counts everyone behind them. Pick a bar to light it up on the map.</p>
+        <div class="controls"><label>Show the top</label><div id="impactN"></div></div>
+        <div id="impactBars"></div>
+      </section>
+
+      <section class="card" id="bench" data-nav="Benchmark">
+        <h2>Against vector search</h2>
+        <p class="sub">360 questions whose answers are known, 60 of each kind, over the same text. The score is the share of the needed packages found in the first ten results.</p>
+        <div class="kpis" id="kpis"></div>
         <div id="kinds"></div>
+        <h3>Read the questions themselves</h3>
+        <div class="controls"><label for="kindSel">Kind</label><select id="kindSel"></select><label for="qSel">Question</label><select id="qSel" data-fx-step></select></div>
+        <div id="one"></div>
+      </section>
+
+      <section class="card" id="how" data-nav="How it works">
+        <h2>How it works</h2>
+        <ol class="how">
+          <li><h3>Read the records</h3><p>Each package's PyPI record becomes text to search and links to follow. Three kinds of thing, three kinds of link, nothing else.</p><a href="https://github.com/umer-78/graph-rag/blob/main/graphrag/graph.py">graphrag/graph.py</a></li>
+          <li><h3>Agree on names</h3><p>Records say <code>charset_normalizer</code> where the project is <code>charset-normalizer</code>. Matching spellings recovers 70 links that exact names lose.</p><a href="https://github.com/umer-78/graph-rag/blob/main/graphrag/graph.py">graphrag/graph.py</a></li>
+          <li><h3>Send each question the right way</h3><p>A question about a relationship walks the graph. A question about one fact goes to vector search over bge-small embeddings.</p><a href="https://github.com/umer-78/graph-rag/blob/main/graphrag/retrieve.py">graphrag/retrieve.py</a></li>
+          <li><h3>Show the source</h3><p>Every link remembers the piece of text it came from, so each step of an answer can be checked.</p><a href="https://github.com/umer-78/graph-rag/blob/main/graphrag/retrieve.py">graphrag/retrieve.py</a></li>
+        </ol>
+        <ul class="stack" aria-label="Built with"><li>Python</li><li>SQLite</li><li>ONNX Runtime</li><li>bge-small</li><li>NumPy</li></ul>
+        <p class="small muted">What the benchmark can't show: its questions were generated from the graph, so the graph path is nearly perfect by construction, and the router is a set of rules that has only seen these phrasings and yours. What it does measure is how often vector search misses the second step. The corpus is the 500 most-downloaded packages on the day it was fetched, so links to packages outside it are missing. Maintainer names are left out of this page.</p>
       </section>
     </main>
-    <footer>Built by <a href="https://github.com/umer-78">Umer Hashmi</a> · Package metadata from the <a href="https://pypi.org">PyPI</a> JSON API and the top-packages list by Hugo van Kemenade, fetched at run time · Maintainer names are left out of this page · <a href="data.json" download>Download the data behind this page</a></footer>
+    <datalist id="names"></datalist>
+    <footer>Built by <a href="https://github.com/umer-78">Umer Hashmi</a> · Package records from <a href="https://pypi.org">PyPI</a>, download ranking by Hugo van Kemenade · <a href="data.json" download>Download the data</a></footer>
   </div>
   <script type="module" src="app.js"></script>
   <script type="module" src="fx.js"></script>

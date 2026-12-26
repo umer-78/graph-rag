@@ -1,17 +1,18 @@
-"""python -m graphrag.demo   write the live demo's data (docs/data.json): the knowledge graph's packages, their
+"""python -m graphrag demo   write the live demo's data (docs/data.json): the knowledge graph's packages, their
 aliases (in the order the retriever tries them), dependency and licence edges (in the order the graph
 returns them) and the bench's 360 questions with results/summary.json. Maintainer names are left out."""
 import json
 from pathlib import Path
 
-from . import data
+from . import bench, data
 from .graph import Graph
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def build(out=ROOT / "docs"):
-    summary = json.loads((ROOT / "results" / "summary.json").read_text())
+def build(out=None):
+    out = out or ROOT / "docs"
+    summary = json.loads((bench.RESULTS / "summary.json").read_text())
     g = Graph()
     g.ingest(data.records())
     packages = [r[0] for r in g.db.execute("SELECT id FROM nodes WHERE type = 'Package' ORDER BY id")]
@@ -23,6 +24,3 @@ def build(out=ROOT / "docs"):
                                                "questions": summary["questions"], "aliases": aliases, "nodes": nodes}))
     print(f"wrote {out / 'data.json'}: {len(nodes)} packages, {len(aliases)} aliases")
 
-
-if __name__ == "__main__":
-    build()

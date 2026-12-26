@@ -1,6 +1,7 @@
 """bge-small-en-v1.5 (33M parameters) through ONNX Runtime on CPU: the encoder for the vector index.
 Chunks are cut at 256 tokens."""
 import hashlib
+from typing import Any
 
 import numpy as np
 
@@ -12,9 +13,10 @@ class Embedder:
         import onnxruntime as ort
         from tokenizers import Tokenizer
         folder = data.embedder_dir()
-        self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
-        self.tokenizer.enable_truncation(max_length=max_tokens)
-        self.tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
+        tokenizer: Any = Tokenizer.from_file(str(folder / "tokenizer.json"))
+        tokenizer.enable_truncation(max_length=max_tokens)
+        tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
+        self.tokenizer = tokenizer
         options = ort.SessionOptions()
         options.intra_op_num_threads = options.inter_op_num_threads = threads
         self.session = ort.InferenceSession(str(folder / "model_optimized.onnx"), options, providers=["CPUExecutionProvider"])
