@@ -1,0 +1,43 @@
+/* this page's own pieces: the ask bar, the trace of a walk, the chain and the depth levels */
+.askbar { display: flex; gap: 8px; }
+.askbar input.text { flex: 1; min-width: 0; min-height: 46px; font-size: 16px; }
+.askbar .btn { background-color: var(--accent); color: light-dark(#fff, #04110d); min-height: 46px; padding: 0 20px; }
+.short { min-height: 48px; font-size: 15px; line-height: 1.55; color: var(--w-ink); }
+:root { --asked: light-dark(#0369a1, var(--fx-3)); --got: light-dark(#a21caf, var(--fx-2)); }
+.short b, .facts b { color: var(--asked); }
+.hit { color: var(--got); font-weight: 600; }
+.trace { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.trace li { position: relative; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; line-height: 1.5; }
+.trace li b { display: block; margin-bottom: 2px; font-size: 16px; }
+.trace li span { color: var(--muted); }
+.facts { margin: 18px 0 6px; font-size: 16px; }
+.pair { display: flex; flex-wrap: wrap; gap: 12px 18px; font-size: 16px; }
+.pair label { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pair select { min-height: 44px; max-width: 240px; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; min-height: 58px; }
+.chain .star { display: inline-flex; align-items: center; gap: 9px; padding: 9px 15px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--fx-2) 12%, transparent); font-weight: 600; }
+.chain .star::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--fx-2); box-shadow: 0 0 12px var(--fx-2); }
+.chain .star.end { background: color-mix(in srgb, var(--fx-3) 14%, transparent); }
+.chain .star.end::before { background: var(--fx-3); box-shadow: 0 0 12px var(--fx-3); }
+.chain i { font-style: normal; color: var(--muted); font-size: 12.5px; }
+.level { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.level > span { color: var(--muted); }
+.level div { display: flex; flex-wrap: wrap; gap: 6px; }
+.pk { padding: 3px 10px; min-height: 30px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 500 13px/1.4 var(--font); cursor: pointer; }
+.pk:hover, .pk:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.reachbar { display: grid; grid-template-columns: minmax(110px, 200px) 1fr 92px; align-items: center; gap: 12px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--text); font: 500 14px/1.3 var(--font); text-align: left; cursor: pointer; }
+.reachbar:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.reachbar .t { position: relative; height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--w-ink) 7%, transparent); overflow: hidden; }
+.reachbar .t i { position: absolute; inset: 0 auto 0 0; border-radius: 7px; background: color-mix(in srgb, var(--fx-2) 45%, transparent); }
+.reachbar .t i + i { background: var(--fx-3); }
+.reachbar .v { font: 600 13px/1 var(--mono); text-align: right; }
+.vs { display: grid; gap: 14px; margin: 18px 0; }
+.vsrow { display: grid; grid-template-columns: minmax(150px, 240px) 1fr; gap: 6px 18px; align-items: center; }
+.vsrow .tracks { display: grid; gap: 5px; }
+.vsrow .tracks div { display: grid; grid-template-columns: 1fr 58px; gap: 10px; align-items: center; font: 600 12.5px/1 var(--mono); }
+.vsrow .tracks i { display: block; height: 11px; border-radius: 6px; background: linear-gradient(90deg, var(--c) var(--v), color-mix(in srgb, var(--w-ink) 7%, transparent) 0); }
+.vsrow small { display: block; color: var(--muted); font-size: 12.5px; }
+.card h3 { margin: 24px 0 8px; font-size: 16px; }
+.how h3 { margin: 0 0 6px !important; }
+#qSel { max-width: min(100%, 460px); }
+@media (max-width: 640px) { .vsrow { grid-template-columns: 1fr; } .reachbar { grid-template-columns: 1fr 74px; } .reachbar .t { grid-column: 1 / -1; grid-row: 2; } .level { grid-template-columns: 1fr; gap: 4px; } .short { min-height: 72px; } .askbar .btn { background-color: var(--accent); color: light-dark(#fff, #04110d); padding: 0 16px; } }
