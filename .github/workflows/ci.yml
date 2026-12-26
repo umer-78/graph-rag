@@ -21,8 +21,19 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.cache/graphrag
-          key: graphrag-pypi-top500
+          key: graphrag-${{ hashFiles('graphrag/corpus.json') }}
       - run: pip install -e '.[dev]'
-      - run: pytest -q
+      - name: Types
+        run: mypy graphrag
+      - name: Tests, with coverage
+        run: pytest -q --cov=graphrag
       # graph and vector retrieval on questions that need hops
       - run: python -m graphrag bench
+
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install --no-save puppeteer-core@24 axe-core@4
+      - name: The live page in a real browser, laptop and phone, both themes, without 3D and without data
+        run: node tests/page.mjs

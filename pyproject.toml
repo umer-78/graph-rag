@@ -7,7 +7,7 @@ license = { text = "MIT" }
 dependencies = ["numpy==2.4.6", "onnxruntime==1.30.0", "tokenizers==0.23.2"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pytest-cov>=6", "mypy>=1.15"]
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -15,3 +15,14 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["graphrag"]
+
+[tool.setuptools.package-data]
+graphrag = ["corpus.json"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.mypy]
+ignore_missing_imports = true
+check_untyped_defs = true
